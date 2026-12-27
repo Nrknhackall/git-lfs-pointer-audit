@@ -42,6 +42,13 @@ class LFSPointerAuditTests(unittest.TestCase):
         self.assertTrue(any("LF" in e for e in audit(pointer().replace(b"\n", b"\r\n"))[1]))
         self.assertTrue(any("1024" in e for e in audit(pointer("ext-0-x " + "z" * 980))[1]))
 
+    def test_unicode_line_separators_are_not_pointer_delimiters(self):
+        separators = ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+        for separator in separators:
+            raw = f"version {VERSION}\next-0-name value{separator}oid sha256:{OID}\nsize 42\n".encode()
+            with self.subTest(separator=repr(separator)):
+                self.assertTrue(any("exactly one space" in error for error in audit(raw)[1]))
+
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pointer"
