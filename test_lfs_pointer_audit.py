@@ -16,6 +16,21 @@ def pointer(extra=""):
 
 
 class LFSPointerAuditTests(unittest.TestCase):
+    def test_empty_file_is_valid_empty_lfs_object(self):
+        self.assertEqual(audit(b""), ({}, []))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty"
+            path.write_bytes(b"")
+            with patch("sys.stdout") as output:
+                self.assertEqual(main([str(path), "--json"]), 0)
+                report = json.loads("".join(call.args[0] for call in output.write.call_args_list))
+            self.assertTrue(report["valid"])
+            self.assertEqual(report["pointer"], {"version": None, "oid": None, "size": None, "extraKeys": []})
+            with patch("sys.stdout") as output:
+                self.assertEqual(main([str(path)]), 0)
+                message = "".join(call.args[0] for call in output.write.call_args_list)
+            self.assertIn("valid Git LFS empty object", message)
+
     def test_valid_pointer(self):
         fields, errors = audit(pointer())
         self.assertEqual(errors, [])
