@@ -16,6 +16,8 @@ SIZE = re.compile(r"^(?:0|[1-9][0-9]*)$")
 def audit(raw: bytes) -> tuple[dict[str, str], list[str]]:
     errors: list[str] = []
     fields: dict[str, str] = {}
+    if not raw:
+        return fields, errors
     if len(raw) >= 1024:
         errors.append("pointer must be smaller than 1024 bytes")
     try:
@@ -76,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     report = {"version": fields.get("version"), "oid": fields.get("oid"), "size": fields.get("size"), "extraKeys": sorted(set(fields) - {"version", "oid", "size"})}
     if args.json:
         print(json.dumps({"pointer": report, "errors": errors, "valid": not errors}, ensure_ascii=False, indent=2))
+    elif not raw:
+        print("OK: empty file (valid Git LFS empty object)")
     elif errors:
         for error in errors:
             print(f"ERROR: {error}")

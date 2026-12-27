@@ -12,7 +12,7 @@ Python 3.11 or newer. Standard library only.
 python lfs_pointer_audit.py path\to\pointer-file --json
 ```
 
-Unknown sorted extension keys are accepted and reported. Empty files, which Git LFS treats as empty content rather than a pointer, are not accepted as pointers. Exit codes: 0 valid, 1 findings, 2 unreadable file.
+Unknown sorted extension keys are accepted and reported. An empty file is accepted as the valid Git LFS representation of an empty object. Exit codes: 0 valid, 1 findings, 2 unreadable file.
 
 ## Tests
 
