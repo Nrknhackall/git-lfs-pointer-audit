@@ -26,7 +26,12 @@ def audit(raw: bytes) -> tuple[dict[str, str], list[str]]:
         errors.append("pointer must end with a newline")
     if "\r" in text:
         errors.append("pointer lines must use LF newlines")
-    lines = text.splitlines()
+    # The pointer format uses LF bytes as its only line separator. str.splitlines()
+    # also treats Unicode separators such as U+2028 as newlines and can accept
+    # malformed pointers that use them in place of LF.
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
     keys: list[str] = []
     for line_no, line in enumerate(lines, 1):
         if line.count(" ") != 1:
